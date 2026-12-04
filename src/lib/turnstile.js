@@ -5,39 +5,42 @@
 
 const TURNSTILE_VERIFY_ENDPOINT = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
 
-// Cloudflare's official testing keys that always pass:
-// Sitekey: 1x00000000000000000000AA
-// Secret:  1x0000000000000000000000000000000AA
 const CLOUDFLARE_TEST_SECRET = '1x0000000000000000000000000000000AA';
+const CLOUDFLARE_TEST_SITEKEY = '1x00000000000000000000AA';
+
+export function isTurnstileServerConfigured() {
+  const secretKey = (process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY || '').trim();
+  const siteKey = (process.env.NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY || '').trim();
+  return Boolean(
+    secretKey &&
+      secretKey !== CLOUDFLARE_TEST_SECRET &&
+      siteKey &&
+      siteKey !== CLOUDFLARE_TEST_SITEKEY
+  );
+}
 
 /**
  * Verifies a Cloudflare Turnstile token
  * @param {string} token - The response token from the Turnstile client widget
  * @param {string} remoteIp - The client's IP address
- * @returns {Promise<{ success: boolean, error?: string, hostname?: string }>}
+ * @returns {Promise<{ success: boolean, error?: string, hostname?: string, skipped?: boolean }>}
  */
 export async function verifyTurnstileToken(token, remoteIp) {
-  if (!token || typeof token !== 'string') {
+  if (!isTurnstileServerConfigured()) {
+    return {
+      success: true,
+      skipped: true,
+    };
+  }
+
+  if (!token || typeof token !== 'string' || token.trim() === 'turnstile-unconfigured') {
     return {
       success: false,
       error: 'Turnstile verification token is missing.',
     };
   }
 
-  // Use configured secret or fallback to Cloudflare official test secret in development
-  const secretKey = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY || CLOUDFLARE_TEST_SECRET;
-
-  // In test / offline development environments, honor Cloudflare's official testing dummy token without requiring WAN
-  if (
-    secretKey === CLOUDFLARE_TEST_SECRET &&
-    token.trim() === '1x00000000000000000000AA' &&
-    (process.env.NODE_ENV === 'test' || process.env.OFFLINE_DEV === 'true')
-  ) {
-    return {
-      success: true,
-      hostname: 'localhost.test',
-    };
-  }
+  const secretKey = process.env.CLOUDFLARE_TURNSTILE_SECRET_KEY.trim();
 
   try {
     const formData = new URLSearchParams();

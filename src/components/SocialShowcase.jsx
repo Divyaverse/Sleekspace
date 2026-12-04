@@ -158,8 +158,8 @@ export default function SocialShowcase() {
 
             <div className="overflow-hidden w-full py-3 sm:py-4">
               <motion.div
-                className="flex"
-                animate={{ x: `-${clampedIndex * (100 / visibleCards)}%` }}
+                className="flex items-stretch"
+                animate={{ x: `-${clampedIndex * (100 / TESTIMONIALS.length)}%` }}
                 transition={{ type: "spring", stiffness: 220, damping: 28 }}
                 style={{ width: `${(TESTIMONIALS.length / visibleCards) * 100}%` }}
               >
@@ -257,33 +257,35 @@ export default function SocialShowcase() {
 
         {/* YouTube Showcase Sub-section */}
         <div id="brand">
-          <div className="text-center mb-16">
-            <span className="text-xs font-semibold uppercase tracking-[0.25em] text-forest-700">
+          <div className="text-center mb-10 sm:mb-14 lg:mb-16">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.25em] text-forest-700">
               Our Visual Portfolio
             </span>
-            <h2 className="font-serif text-3xl md:text-4xl font-light text-neutral-900 mt-2 mb-4">
+            <h2 className="font-serif text-2xl sm:text-3xl md:text-4xl font-light text-neutral-900 mt-2 mb-3 sm:mb-4">
               Our YouTube Channel
             </h2>
-            <div className="w-16 h-[1px] bg-oak-500 mx-auto my-6" />
-            <p className="text-neutral-500 text-sm font-light tracking-wide max-w-md mx-auto">
+            <div className="w-12 sm:w-16 h-[1px] bg-oak-500 mx-auto my-4 sm:my-6" />
+            <p className="text-neutral-500 text-xs sm:text-sm font-light tracking-wide max-w-md mx-auto px-2">
               Watch step-by-step installation walkthroughs and structural strength tests live from the job sites.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
             {YOUTUBE_VIDEOS.map((vid) => (
               <a
                 href={vid.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 key={vid.id}
-                className="group flex flex-col bg-white border border-neutral-200/50 rounded-3xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300"
+                className="group flex flex-col bg-white border border-neutral-200/50 rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300"
               >
                 {/* Thumbnail Container */}
                 <div className="relative aspect-video w-full overflow-hidden bg-neutral-950">
                   <img
                     src={vid.thumbnail}
                     alt={vid.title}
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-cover opacity-80 group-hover:scale-105 transition-transform duration-500"
                   />
                   {/* Play Button Overlay */}

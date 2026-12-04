@@ -31,11 +31,11 @@ export default function ContactBanner() {
   };
 
   return (
-    <section className="bg-oak-50 border-t border-neutral-200/50 py-20 relative">
-      <div className="max-w-7xl mx-auto px-6">
+    <section className="bg-oak-50 border-t border-neutral-200/50 py-14 sm:py-20 relative">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         
         {/* Address and Interactive 6 Icons Grid */}
-        <div className="bg-white border border-neutral-200 rounded-3xl p-8 md:p-12 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div className="bg-white border border-neutral-200 rounded-2xl sm:rounded-3xl p-5 sm:p-8 md:p-12 shadow-sm grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           
           {/* Contact Details & Address */}
           <div className="lg:col-span-6 flex flex-col items-start">
@@ -75,7 +75,7 @@ export default function ContactBanner() {
           </div>
 
           {/* 6 Grid Icons Redirect Box */}
-          <div className="lg:col-span-6 bg-neutral-50/50 border border-neutral-200/50 p-6 md:p-8 rounded-2xl">
+          <div className="lg:col-span-6 bg-neutral-50/50 border border-neutral-200/50 p-5 sm:p-6 md:p-8 rounded-2xl">
             <div className="text-center mb-6">
               <span className="text-[10px] font-bold text-neutral-400 uppercase tracking-widest block mb-1">
                 Just Click on the desired ICON
@@ -84,7 +84,7 @@ export default function ContactBanner() {
             </div>
 
             {/* Icon Grid */}
-            <div className="grid grid-cols-3 gap-6 mb-8">
+            <div className="grid grid-cols-3 gap-3 sm:gap-6 mb-7 sm:mb-8">
               {/* Call */}
               <a
                 href={SOCIAL_LINKS.whatsapp}
@@ -131,7 +131,7 @@ export default function ContactBanner() {
               <div className="w-8 h-[1px] bg-neutral-200 mx-auto" />
             </div>
 
-            <div className="grid grid-cols-3 gap-6">
+            <div className="grid grid-cols-3 gap-3 sm:gap-6">
               {/* Facebook */}
               <a
                 href={SOCIAL_LINKS.facebook}

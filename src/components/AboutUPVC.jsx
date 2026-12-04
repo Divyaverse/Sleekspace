@@ -1,7 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { ShieldAlert, Trees, Droplet, Flame, Settings, PenTool, HeartPulse, Scale, Check, Close } from 'lucide-react';
+import { ShieldAlert, Trees, Droplet, Flame, Settings, PenTool, HeartPulse, Scale, Check } from 'lucide-react';
 import { UPVC_BENEFITS, WOOD_COMPARISON } from '@/data/catalog';
 
 // Helper to map benefits to corresponding icons
@@ -14,16 +14,16 @@ const getIcon = (index) => {
 
 export default function AboutUPVC() {
   return (
-    <section id="about-upvc" className="py-24 bg-[#F9F9F9] border-t border-neutral-200 relative">
-      <div className="max-w-7xl mx-auto px-6">
+    <section id="about-upvc" className="py-16 sm:py-24 bg-[#F9F9F9] border-t border-neutral-200 relative overflow-x-clip">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6">
         
         {/* About Intro Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-20 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-12 mb-16 sm:mb-20 items-center">
           <div className="lg:col-span-6">
-            <span className="text-xs font-semibold uppercase tracking-[0.25em] text-forest-700">
+            <span className="text-[11px] sm:text-xs font-semibold uppercase tracking-[0.25em] text-forest-700">
               Why Choose Polymer Technology?
             </span>
-            <h2 className="font-serif text-3xl md:text-5xl font-light text-neutral-900 mt-2 mb-6 leading-tight">
+            <h2 className="font-serif text-2xl sm:text-3xl md:text-5xl font-light text-neutral-900 mt-2 mb-5 sm:mb-6 leading-tight">
               What is <span className="font-normal italic text-forest-600">Our UPVC Furniture?</span>
             </h2>
             <div className="w-16 h-[1.5px] bg-oak-500 mb-6" />
@@ -36,7 +36,7 @@ export default function AboutUPVC() {
             </p>
           </div>
           
-          <div className="lg:col-span-6 bg-forest-900 text-[#eef5f2] p-8 md:p-12 rounded-3xl relative overflow-hidden shadow-xl">
+          <div className="lg:col-span-6 bg-forest-900 text-[#eef5f2] p-6 sm:p-8 md:p-12 rounded-2xl sm:rounded-3xl relative overflow-hidden shadow-xl">
             <div className="absolute top-0 right-0 w-32 h-32 bg-oak-500/10 blur-2xl pointer-events-none" />
             <h3 className="font-serif text-2xl font-light text-white mb-6">
               The Environmental Angle
@@ -57,8 +57,8 @@ export default function AboutUPVC() {
         </div>
 
         {/* 8 Benefits Grid */}
-        <div className="mb-24">
-          <div className="text-center mb-12">
+        <div className="mb-16 sm:mb-24">
+          <div className="text-center mb-10 sm:mb-12">
             <h3 className="font-serif text-2xl md:text-3xl font-light text-neutral-900 mb-2">
               Key Features & Benefits
             </h3>
@@ -91,8 +91,8 @@ export default function AboutUPVC() {
         </div>
 
         {/* Comparison Table */}
-        <div className="bg-white border border-neutral-200 rounded-3xl p-6 md:p-10 shadow-sm overflow-hidden">
-          <div className="text-center mb-10">
+        <div className="bg-white border border-neutral-200 rounded-2xl sm:rounded-3xl p-5 sm:p-6 md:p-10 shadow-sm overflow-hidden">
+          <div className="text-center mb-8 sm:mb-10">
             <h3 className="font-serif text-2xl font-light text-neutral-900 mb-1">
               Direct Comparison
             </h3>
@@ -101,8 +101,8 @@ export default function AboutUPVC() {
             </p>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          <div className="overflow-x-auto -mx-2 px-2">
+            <table className="w-full min-w-[540px] text-left border-collapse">
               <thead>
                 <tr className="border-b border-neutral-200">
                   {WOOD_COMPARISON.headers.map((h, i) => (

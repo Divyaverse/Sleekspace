@@ -17,7 +17,7 @@ export default function Home() {
   const [selectedCategory, setSelectedCategory] = useState(null);
 
   return (
-    <div id="home" className="relative min-h-screen flex flex-col bg-[#F9F9F9] selection:bg-forest-500 selection:text-white">
+    <div id="home" className="relative min-h-screen flex flex-col bg-[#F9F9F9] selection:bg-forest-500 selection:text-white overflow-x-clip">
       {/* Sticky Header Navigation */}
       <Navbar
         onOpenModal={() => setIsModalOpen(true)}

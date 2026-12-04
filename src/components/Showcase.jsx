@@ -141,7 +141,7 @@ export default function Showcase({ selectedCategory }) {
                 placeholder="Search furniture, TV unit, kitchen, bed..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full bg-[#FAF9F6] border border-neutral-200 rounded-xl pl-10 pr-9 py-2.5 text-xs text-neutral-800 placeholder-neutral-400 focus:outline-none focus:border-forest-600 focus:bg-white transition-colors"
+                className="w-full bg-[#FAF9F6] border border-neutral-200 rounded-xl pl-10 pr-9 py-2.5 text-base sm:text-xs text-neutral-800 placeholder-neutral-400 focus:outline-none focus:border-forest-600 focus:bg-white transition-colors"
               />
               {searchQuery && (
                 <button
@@ -244,6 +244,8 @@ export default function Showcase({ selectedCategory }) {
                       <img
                         src={category.thumbnail}
                         alt={category.title}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover object-center transition-transform duration-500 hover:scale-105"
                       />
                     </div>
@@ -369,6 +371,8 @@ export default function Showcase({ selectedCategory }) {
                                     <img
                                       src={photo.image}
                                       alt={photo.title}
+                                      loading="lazy"
+                                      decoding="async"
                                       className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-105"
                                     />
                                     {/* Gradient overlay on hover */}
@@ -519,10 +523,10 @@ export default function Showcase({ selectedCategory }) {
               <button
                 type="button"
                 onClick={() => setLightboxPhoto(null)}
-                className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/60 hover:bg-black text-white flex items-center justify-center transition-colors shadow-md"
+                className="absolute top-3 right-3 z-20 w-10 h-10 rounded-full bg-black/75 hover:bg-black text-white flex items-center justify-center transition-colors shadow-md cursor-pointer active:scale-95"
                 aria-label="Close photo preview"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5 pointer-events-none" />
               </button>
 
               {/* Photo Area */}

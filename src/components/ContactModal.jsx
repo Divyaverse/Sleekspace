@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -17,7 +17,7 @@ import {
   IndianRupee,
   MapPin
 } from 'lucide-react';
-import Turnstile from './Turnstile';
+import Turnstile, { isLiveTurnstileConfigured } from './Turnstile';
 import { VALID_TIMELINES, VALID_BUDGETS } from '@/lib/leadValidation';
 
 const PROJECT_REQUIREMENTS = [
@@ -61,14 +61,20 @@ export default function ContactModal({ isOpen, onClose }) {
     setValidationError('');
   };
 
-  const handleTurnstileVerify = (token) => {
+  const turnstileEnabled = isLiveTurnstileConfigured();
+
+  const handleTurnstileVerify = useCallback((token) => {
     setFormData((prev) => ({ ...prev, turnstileToken: token }));
     setValidationError('');
-  };
+  }, []);
 
-  const handleTurnstileExpire = () => {
+  const handleTurnstileExpire = useCallback(() => {
     setFormData((prev) => ({ ...prev, turnstileToken: '' }));
-  };
+  }, []);
+
+  const handleTurnstileError = useCallback(() => {
+    setValidationError('Security challenge failed to load. Please refresh.');
+  }, []);
 
   const handleModalClose = () => {
     onClose();
@@ -121,7 +127,7 @@ export default function ContactModal({ isOpen, onClose }) {
       return;
     }
 
-    if (!formData.turnstileToken) {
+    if (turnstileEnabled && !formData.turnstileToken) {
       setValidationError('Please complete the security verification challenge below.');
       return;
     }
@@ -141,7 +147,7 @@ export default function ContactModal({ isOpen, onClose }) {
       projectLocation: formData.projectLocation.trim(),
       projectBudget: formData.projectBudget || 'Flexible / To be discussed',
       projectTimeline: formData.projectTimeline || 'Not specified',
-      turnstileToken: formData.turnstileToken,
+      turnstileToken: formData.turnstileToken || 'turnstile-unconfigured',
       website_url: formData.website_url, // Honeypot
     };
 
@@ -202,7 +208,7 @@ export default function ContactModal({ isOpen, onClose }) {
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto">
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-4 md:p-6 overflow-y-auto">
           {/* Backdrop Blur Overlay */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -218,14 +224,14 @@ export default function ContactModal({ isOpen, onClose }) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 15 }}
             transition={{ type: 'spring', damping: 25, stiffness: 260 }}
-            className="relative w-full max-w-xl bg-[#121212] border border-[#262626] rounded-3xl shadow-2xl p-5 sm:p-8 overflow-hidden z-10 max-h-[92vh] flex flex-col"
+            className="relative w-full max-w-xl bg-[#121212] border border-[#262626] rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-8 overflow-hidden z-10 max-h-[90dvh] flex flex-col"
           >
             {/* Design Highlights */}
-            <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-forest-500 via-oak-400 to-forest-700" />
+            <div className="absolute top-0 left-0 w-full h-[3px] bg-gradient-to-r from-forest-500 via-oak-400 to-forest-700 pointer-events-none" />
             <div className="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-forest-700/10 blur-3xl pointer-events-none" />
 
             {/* Modal Header */}
-            <div className="flex justify-between items-start mb-4 pb-2 border-b border-neutral-800/60 shrink-0">
+            <div className="flex justify-between items-start mb-4 pb-2.5 border-b border-neutral-800/60 shrink-0 gap-3">
               <div>
                 <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-oak-400 flex items-center gap-1.5">
                   <Sparkles className="w-3 h-3 text-oak-400" />
@@ -236,16 +242,17 @@ export default function ContactModal({ isOpen, onClose }) {
                 </h3>
               </div>
               <button
+                type="button"
                 onClick={handleModalClose}
-                className="w-8 h-8 rounded-full bg-neutral-900 border border-neutral-800 hover:border-neutral-700 flex items-center justify-center text-neutral-400 hover:text-white transition-colors cursor-pointer"
+                className="w-10 h-10 -mr-1 -mt-1 rounded-full bg-neutral-900 border border-neutral-700 hover:border-neutral-500 flex items-center justify-center text-neutral-300 hover:text-white transition-colors cursor-pointer shrink-0 active:scale-95"
                 aria-label="Close modal"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4 pointer-events-none" />
               </button>
             </div>
 
             {/* Scrollable Body Content */}
-            <div className="overflow-y-auto pr-1 -mr-1 space-y-4">
+            <div className="overflow-y-auto dark-scrollbar pr-1.5 -mr-1 space-y-4">
               
               {/* === STATE A: SUCCESS CONFIRMATION SCREEN === */}
               {submittedLead ? (
@@ -372,7 +379,7 @@ export default function ContactModal({ isOpen, onClose }) {
                       value={formData.fullName}
                       onChange={handleChange}
                       placeholder="e.g., Jane Doe"
-                      className="w-full bg-[#1c1c1c] border border-[#2b2b2b] focus:border-oak-500 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-neutral-100 placeholder-neutral-600 focus:outline-none transition-colors"
+                      className="w-full bg-[#1c1c1c] border border-[#2b2b2b] focus:border-oak-500 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-neutral-100 placeholder-neutral-600 focus:outline-none transition-colors"
                       required
                     />
                   </div>
@@ -399,7 +406,7 @@ export default function ContactModal({ isOpen, onClose }) {
                           onChange={handleChange}
                           placeholder="9076434343"
                           maxLength={10}
-                          className="w-full bg-[#1c1c1c] border border-[#2b2b2b] focus:border-oak-500 rounded-xl pl-12 pr-3 py-2.5 text-xs sm:text-sm text-neutral-100 placeholder-neutral-600 focus:outline-none transition-colors font-mono"
+                          className="w-full bg-[#1c1c1c] border border-[#2b2b2b] focus:border-oak-500 rounded-xl pl-12 pr-3 py-2.5 text-base sm:text-sm text-neutral-100 placeholder-neutral-600 focus:outline-none transition-colors font-mono"
                           required
                         />
                       </div>
@@ -422,7 +429,7 @@ export default function ContactModal({ isOpen, onClose }) {
                           value={formData.projectLocation}
                           onChange={handleChange}
                           placeholder="e.g., Dombivali East, Thane"
-                          className="w-full bg-[#1c1c1c] border border-[#2b2b2b] focus:border-oak-500 rounded-xl pl-9 pr-3 py-2.5 text-xs sm:text-sm text-neutral-100 placeholder-neutral-600 focus:outline-none transition-colors"
+                          className="w-full bg-[#1c1c1c] border border-[#2b2b2b] focus:border-oak-500 rounded-xl pl-9 pr-3 py-2.5 text-base sm:text-sm text-neutral-100 placeholder-neutral-600 focus:outline-none transition-colors"
                           required
                         />
                       </div>
@@ -446,7 +453,7 @@ export default function ContactModal({ isOpen, onClose }) {
                         value={formData.email}
                         onChange={handleChange}
                         placeholder="jane@example.com"
-                        className="w-full bg-[#1c1c1c] border border-[#2b2b2b] focus:border-oak-500 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-neutral-100 placeholder-neutral-600 focus:outline-none transition-colors"
+                        className="w-full bg-[#1c1c1c] border border-[#2b2b2b] focus:border-oak-500 rounded-xl px-3.5 py-2.5 text-base sm:text-sm text-neutral-100 placeholder-neutral-600 focus:outline-none transition-colors"
                       />
                     </div>
 
@@ -463,7 +470,7 @@ export default function ContactModal({ isOpen, onClose }) {
                         name="projectRequirement"
                         value={formData.projectRequirement}
                         onChange={handleChange}
-                        className="w-full bg-[#1c1c1c] border border-[#2b2b2b] focus:border-oak-500 rounded-xl px-3 py-2.5 text-xs sm:text-sm text-neutral-300 focus:text-neutral-100 focus:outline-none transition-colors cursor-pointer"
+                        className="w-full bg-[#1c1c1c] border border-[#2b2b2b] focus:border-oak-500 rounded-xl px-3 py-2.5 text-base sm:text-sm text-neutral-300 focus:text-neutral-100 focus:outline-none transition-colors cursor-pointer"
                         required
                       >
                         <option value="" disabled>-- Select Requirement --</option>
@@ -497,7 +504,7 @@ export default function ContactModal({ isOpen, onClose }) {
                         onChange={handleChange}
                         rows="2"
                         placeholder="Mention dimensions, rooms, finishes or custom needs..."
-                        className="w-full bg-[#1c1c1c] border border-[#2b2b2b] focus:border-oak-500 rounded-xl px-3 py-2 text-xs sm:text-sm text-neutral-100 placeholder-neutral-600 focus:outline-none transition-colors resize-none"
+                        className="w-full bg-[#1c1c1c] border border-[#2b2b2b] focus:border-oak-500 rounded-xl px-3 py-2 text-base sm:text-sm text-neutral-100 placeholder-neutral-600 focus:outline-none transition-colors resize-none"
                       />
                     </motion.div>
                   )}
@@ -517,7 +524,7 @@ export default function ContactModal({ isOpen, onClose }) {
                         name="projectBudget"
                         value={formData.projectBudget}
                         onChange={handleChange}
-                        className="w-full bg-[#1c1c1c] border border-[#2b2b2b] focus:border-oak-500 rounded-xl px-3 py-2.5 text-xs text-neutral-300 focus:text-neutral-100 focus:outline-none transition-colors cursor-pointer"
+                        className="w-full bg-[#1c1c1c] border border-[#2b2b2b] focus:border-oak-500 rounded-xl px-3 py-2.5 text-base sm:text-xs text-neutral-300 focus:text-neutral-100 focus:outline-none transition-colors cursor-pointer"
                       >
                         <option value="">Flexible / Not decided</option>
                         {VALID_BUDGETS.map((b) => (
@@ -541,7 +548,7 @@ export default function ContactModal({ isOpen, onClose }) {
                         name="projectTimeline"
                         value={formData.projectTimeline}
                         onChange={handleChange}
-                        className="w-full bg-[#1c1c1c] border border-[#2b2b2b] focus:border-oak-500 rounded-xl px-3 py-2.5 text-xs text-neutral-300 focus:text-neutral-100 focus:outline-none transition-colors cursor-pointer"
+                        className="w-full bg-[#1c1c1c] border border-[#2b2b2b] focus:border-oak-500 rounded-xl px-3 py-2.5 text-base sm:text-xs text-neutral-300 focus:text-neutral-100 focus:outline-none transition-colors cursor-pointer"
                       >
                         <option value="">Select Timeline</option>
                         {VALID_TIMELINES.map((t) => (
@@ -554,13 +561,11 @@ export default function ContactModal({ isOpen, onClose }) {
                   </div>
 
                   {/* Cloudflare Turnstile Bot Protection Widget */}
-                  <div className="pt-1">
-                    <Turnstile
-                      onVerify={handleTurnstileVerify}
-                      onExpire={handleTurnstileExpire}
-                      onError={() => setValidationError('Security challenge failed to load. Please refresh.')}
-                    />
-                  </div>
+                  <Turnstile
+                    onVerify={handleTurnstileVerify}
+                    onExpire={handleTurnstileExpire}
+                    onError={handleTurnstileError}
+                  />
 
                   {/* Submit Button */}
                   <button
@@ -582,8 +587,12 @@ export default function ContactModal({ isOpen, onClose }) {
                   </button>
 
                   <div className="flex items-center justify-center gap-2 text-[10px] text-neutral-500 font-light pt-1">
-                    <ShieldCheck className="w-3 h-3 text-forest-500" />
-                    <span>Protected by Cloudflare Turnstile. Your data is strictly confidential.</span>
+                    <ShieldCheck className="w-3 h-3 text-forest-500 shrink-0" />
+                    <span>
+                      {turnstileEnabled
+                        ? 'Protected by Cloudflare Turnstile. Your data is strictly confidential.'
+                        : 'Encrypted & spam-protected submission. Your data is strictly confidential.'}
+                    </span>
                   </div>
 
                 </form>

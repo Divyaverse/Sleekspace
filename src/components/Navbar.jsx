@@ -57,13 +57,13 @@ export default function Navbar({ onOpenModal, onSectionScroll }) {
           : 'bg-transparent py-5 text-white'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-3">
         {/* Brand Logo & Tagline */}
-        <a href="#" className="flex flex-col group cursor-pointer">
-          <span className="font-serif text-2xl font-bold tracking-wide text-white">
+        <a href="#" className="flex flex-col group cursor-pointer shrink-0">
+          <span className="font-serif text-xl sm:text-2xl font-bold tracking-wide text-white">
             SleekSpace
           </span>
-          <span className="text-[9px] uppercase tracking-[0.2em] text-oak-300 -mt-1 font-sans">
+          <span className="text-[8px] sm:text-[9px] uppercase tracking-[0.18em] sm:tracking-[0.2em] text-oak-300 -mt-0.5 sm:-mt-1 font-sans">
             Crafting Comfort, Shaping Style
           </span>
         </a>
@@ -142,8 +142,9 @@ export default function Navbar({ onOpenModal, onSectionScroll }) {
         {/* Mobile Hamburger Menu */}
         <div className="lg:hidden flex items-center">
           <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="focus:outline-none cursor-pointer text-white"
+            className="focus:outline-none cursor-pointer text-white w-10 h-10 -mr-2 flex items-center justify-center rounded-xl hover:bg-white/10 active:scale-95 transition-colors"
             aria-label={mobileMenuOpen ? 'Close Menu' : 'Open Menu'}
           >
             {mobileMenuOpen ? (
