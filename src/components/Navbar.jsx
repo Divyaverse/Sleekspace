@@ -158,8 +158,11 @@ export default function Navbar({ onOpenModal, onSectionScroll }) {
 
       {/* Mobile Drawer Dropdown */}
       <div
-        className={`lg:hidden absolute top-full left-0 right-0 bg-[#142e26] text-white border-b border-forest-800/80 transition-all duration-300 ease-in-out shadow-lg overflow-y-auto max-h-[85vh] ${
-          mobileMenuOpen ? 'opacity-100 py-6' : 'max-h-0 opacity-0 overflow-hidden py-0'
+        aria-hidden={!mobileMenuOpen}
+        className={`lg:hidden absolute top-full left-0 right-0 bg-[#142e26] text-white border-b border-forest-800/80 transition-all duration-300 ease-in-out shadow-lg ${
+          mobileMenuOpen
+            ? 'max-h-[85dvh] opacity-100 py-6 overflow-y-auto pointer-events-auto visible'
+            : 'max-h-0 opacity-0 py-0 overflow-hidden pointer-events-none invisible'
         }`}
       >
         <div className="flex flex-col items-start gap-3 px-8">
