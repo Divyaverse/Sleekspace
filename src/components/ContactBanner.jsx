@@ -1,7 +1,13 @@
 'use client';
 
-import { Phone, MapPin, FileText } from 'lucide-react';
+import { Phone, MapPin } from 'lucide-react';
 import { SOCIAL_LINKS } from '@/data/catalog';
+
+const WhatsAppIcon = (props) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
+    <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+  </svg>
+);
 
 const FacebookIcon = (props) => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" {...props}>
@@ -25,10 +31,7 @@ const YoutubeIcon = (props) => (
 );
 
 export default function ContactBanner() {
-  const handleProfileClick = () => {
-    // Alert or modal explaining profile download
-    alert("Downloading SleekSpace Business Profile & Catalogue PDF...");
-  };
+  const directTelHref = `tel:+91${SOCIAL_LINKS.phone}`;
 
   return (
     <section className="bg-oak-50 border-t border-neutral-200/50 py-14 sm:py-20 relative">
@@ -66,9 +69,12 @@ export default function ContactBanner() {
                 </div>
                 <div>
                   <span className="text-[9px] font-bold text-neutral-400 uppercase tracking-wider block mb-0.5">Direct Hotline</span>
-                  <p className="text-neutral-900 font-medium font-mono text-sm">
+                  <a
+                    href={directTelHref}
+                    className="text-neutral-900 hover:text-forest-700 font-medium font-mono text-sm transition-colors"
+                  >
                     +91 {SOCIAL_LINKS.phone}
-                  </p>
+                  </a>
                 </div>
               </div>
             </div>
@@ -85,29 +91,31 @@ export default function ContactBanner() {
 
             {/* Icon Grid */}
             <div className="grid grid-cols-3 gap-3 sm:gap-6 mb-7 sm:mb-8">
-              {/* Call */}
+              {/* Direct Phone Call */}
               <a
-                href={SOCIAL_LINKS.whatsapp}
-                target="_blank"
-                rel="noopener noreferrer"
+                href={directTelHref}
                 className="flex flex-col items-center gap-2 group cursor-pointer"
+                aria-label={`Call +91 ${SOCIAL_LINKS.phone}`}
               >
-                <div className="w-14 h-14 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white flex items-center justify-center shadow-md transform group-hover:-translate-y-1 transition-all duration-300">
+                <div className="w-14 h-14 rounded-2xl bg-forest-700 hover:bg-forest-800 text-white flex items-center justify-center shadow-md transform group-hover:-translate-y-1 transition-all duration-300">
                   <Phone className="w-6 h-6" />
                 </div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-700">CALL</span>
               </a>
 
-              {/* Profile */}
-              <button
-                onClick={handleProfileClick}
-                className="flex flex-col items-center gap-2 group cursor-pointer bg-transparent border-0"
+              {/* WhatsApp */}
+              <a
+                href={SOCIAL_LINKS.whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex flex-col items-center gap-2 group cursor-pointer"
+                aria-label="Chat on WhatsApp"
               >
-                <div className="w-14 h-14 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white flex items-center justify-center shadow-md transform group-hover:-translate-y-1 transition-all duration-300">
-                  <FileText className="w-6 h-6" />
+                <div className="w-14 h-14 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5b] text-white flex items-center justify-center shadow-md transform group-hover:-translate-y-1 transition-all duration-300">
+                  <WhatsAppIcon className="w-6 h-6" />
                 </div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-700">PROFILE</span>
-              </button>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-700">WHATSAPP</span>
+              </a>
 
               {/* Location */}
               <a
@@ -115,6 +123,7 @@ export default function ContactBanner() {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex flex-col items-center gap-2 group cursor-pointer"
+                aria-label="Open showroom location on Google Maps"
               >
                 <div className="w-14 h-14 rounded-2xl bg-red-500 hover:bg-red-600 text-white flex items-center justify-center shadow-md transform group-hover:-translate-y-1 transition-all duration-300">
                   <MapPin className="w-6 h-6" />
