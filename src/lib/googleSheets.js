@@ -16,34 +16,91 @@ export const SPREADSHEET_COLUMNS = [
   'Next Follow-up',
 ];
 
+function stripOuterQuotes(value) {
+  if (!value || typeof value !== 'string') return '';
+  let cleaned = value.trim();
+  while (
+    (cleaned.startsWith('"') && cleaned.endsWith('"')) ||
+    (cleaned.startsWith("'") && cleaned.endsWith("'"))
+  ) {
+    cleaned = cleaned.slice(1, -1).trim();
+  }
+  return cleaned;
+}
+
 /**
  * Extracts raw Google Spreadsheet ID from either a bare ID or full Google Docs URL
  * Example: https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit?gid=0#gid=0
  * -> 1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms
  */
 export function parseSheetId(input) {
-  if (!input) return '';
-  const trimmed = input.trim();
-  const urlMatch = trimmed.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  const cleaned = stripOuterQuotes(input);
+  if (!cleaned) return '';
+  const urlMatch = cleaned.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
   if (urlMatch && urlMatch[1]) {
     return urlMatch[1];
   }
-  return trimmed;
+  return cleaned;
 }
 
 /**
- * Normalizes PEM private key from environment variables
+ * Normalizes Service Account Email from environment variables (handles quotes or full JSON paste)
+ */
+export function normalizeServiceAccountEmail(input) {
+  const cleaned = stripOuterQuotes(input);
+  if (!cleaned) return '';
+  if (cleaned.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(cleaned);
+      if (parsed?.client_email) return String(parsed.client_email).trim();
+    } catch {
+      // ignore JSON parse failure and use cleaned value
+    }
+  }
+  return cleaned;
+}
+
+/**
+ * Normalizes PEM private key from environment variables.
+ * Handles outer quotes, literal \n / \\n escapes, spaces-instead-of-newlines (common in Vercel UI),
+ * and accidental full service-account JSON pastes.
  */
 export function normalizePrivateKey(key) {
-  if (!key) return '';
-  let cleaned = key.trim();
-  if (
-    (cleaned.startsWith('"') && cleaned.endsWith('"')) ||
-    (cleaned.startsWith("'") && cleaned.endsWith("'"))
-  ) {
-    cleaned = cleaned.slice(1, -1);
+  let cleaned = stripOuterQuotes(key);
+  if (!cleaned) return '';
+
+  // Handle if user pasted the entire Google service account JSON into GOOGLE_PRIVATE_KEY
+  if (cleaned.startsWith('{')) {
+    try {
+      const parsed = JSON.parse(cleaned);
+      if (parsed?.private_key) {
+        cleaned = String(parsed.private_key);
+      }
+    } catch {
+      // continue with string normalization
+    }
   }
-  return cleaned.replace(/\\n/g, '\n');
+
+  // Normalize escaped newlines (single or double escaped) and CRLF
+  cleaned = cleaned
+    .replace(/\\\\n/g, '\n')
+    .replace(/\\n/g, '\n')
+    .replace(/\r\n/g, '\n')
+    .replace(/\r/g, '\n')
+    .trim();
+
+  // Reconstruct canonical 64-char wrapped PEM body if header/footer are present
+  const pemMatch = cleaned.match(
+    /-----BEGIN ([A-Z ]*PRIVATE KEY)-----([\s\S]*?)-----END \1-----/
+  );
+  if (pemMatch) {
+    const label = pemMatch[1];
+    const base64Body = pemMatch[2].replace(/\s+/g, '');
+    const wrappedLines = base64Body.match(/.{1,64}/g)?.join('\n') || base64Body;
+    return `-----BEGIN ${label}-----\n${wrappedLines}\n-----END ${label}-----\n`;
+  }
+
+  return cleaned;
 }
 
 /**
@@ -51,8 +108,19 @@ export function normalizePrivateKey(key) {
  */
 export async function getGoogleSheet() {
   const rawSheetId = process.env.GOOGLE_SHEET_ID;
-  const clientEmail = process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL;
-  const rawKey = process.env.GOOGLE_PRIVATE_KEY;
+  let clientEmail = normalizeServiceAccountEmail(process.env.GOOGLE_SERVICE_ACCOUNT_EMAIL);
+  let privateKey = normalizePrivateKey(process.env.GOOGLE_PRIVATE_KEY);
+
+  // Fallback: support optional GOOGLE_SERVICE_ACCOUNT_JSON if provided in deployment env
+  if ((!clientEmail || !privateKey) && process.env.GOOGLE_SERVICE_ACCOUNT_JSON) {
+    try {
+      const sa = JSON.parse(stripOuterQuotes(process.env.GOOGLE_SERVICE_ACCOUNT_JSON));
+      if (!clientEmail && sa.client_email) clientEmail = String(sa.client_email).trim();
+      if (!privateKey && sa.private_key) privateKey = normalizePrivateKey(sa.private_key);
+    } catch {
+      // ignore invalid JSON fallback
+    }
+  }
 
   if (!rawSheetId) {
     throw new Error('GOOGLE_SHEET_ID environment variable is missing.');
@@ -60,12 +128,11 @@ export async function getGoogleSheet() {
   if (!clientEmail) {
     throw new Error('GOOGLE_SERVICE_ACCOUNT_EMAIL environment variable is missing.');
   }
-  if (!rawKey) {
+  if (!privateKey) {
     throw new Error('GOOGLE_PRIVATE_KEY environment variable is missing.');
   }
 
   const sheetId = parseSheetId(rawSheetId);
-  const privateKey = normalizePrivateKey(rawKey);
 
   const serviceAccountAuth = new JWT({
     email: clientEmail,

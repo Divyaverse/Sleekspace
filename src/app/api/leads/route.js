@@ -112,10 +112,20 @@ export async function POST(request) {
       const sheetResult = await saveEnquiryToGoogleSheets(leadRecord);
       console.log(`[GOOGLE SHEETS] Enquiry saved successfully (${sheetResult.action}) with Ref: ${leadReference}`);
     } catch (sheetError) {
-      console.error('[GOOGLE SHEETS ERROR] Failed to save enquiry to Google Sheets:', sheetError.message);
+      const rawMsg = sheetError?.message || 'Unknown error';
+      let errorCode = 'SHEETS_WRITE_ERROR';
+      if (rawMsg.includes('environment variable is missing')) {
+        errorCode = 'SHEETS_ENV_MISSING';
+      } else if (rawMsg.includes('DECODER') || rawMsg.includes('PEM') || rawMsg.includes('invalid_grant')) {
+        errorCode = 'SHEETS_AUTH_ERROR';
+      } else if (rawMsg.includes('403') || rawMsg.includes('permission')) {
+        errorCode = 'SHEETS_PERMISSION_ERROR';
+      }
+      console.error(`[GOOGLE SHEETS ERROR:${errorCode}] Failed to save enquiry to Google Sheets:`, rawMsg);
       return NextResponse.json(
         {
           success: false,
+          errorCode,
           error: 'Unable to record your enquiry in our master sheet at this time. Please retry or contact us directly via WhatsApp.',
         },
         { status: 500 }

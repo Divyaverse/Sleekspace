@@ -343,13 +343,30 @@ export default function ContactModal({ isOpen, onClose }) {
                   
                   {/* Validation Error banner */}
                   {validationError && (
-                    <div className="bg-red-950/40 border border-red-500/30 rounded-xl p-3.5 flex items-start gap-2.5">
-                      <span className="text-red-400 text-xs font-semibold leading-tight uppercase font-mono mt-0.5 animate-pulse shrink-0">
-                        Error:
-                      </span>
-                      <p className="text-red-300 text-xs font-light leading-relaxed">
-                        {validationError}
-                      </p>
+                    <div className="bg-red-950/40 border border-red-500/30 rounded-xl p-3.5 space-y-2.5">
+                      <div className="flex items-start gap-2.5">
+                        <span className="text-red-400 text-xs font-semibold leading-tight uppercase font-mono mt-0.5 animate-pulse shrink-0">
+                          Error:
+                        </span>
+                        <p className="text-red-300 text-xs font-light leading-relaxed">
+                          {validationError}
+                        </p>
+                      </div>
+                      {validationError.toLowerCase().includes('whatsapp') && (
+                        <a
+                          href={getWhatsAppLink({
+                            ...formData,
+                            phone: formData.phone.replace(/\D/g, ''),
+                            leadId: 'DIRECT',
+                          })}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="w-full bg-[#25D366] hover:bg-[#20ba59] text-white py-2.5 px-4 rounded-lg text-xs font-semibold uppercase tracking-wider transition-colors flex items-center justify-center gap-2 shadow-sm"
+                        >
+                          <MessageCircle className="w-4 h-4 shrink-0" />
+                          <span>Send Enquiry on WhatsApp Now</span>
+                        </a>
+                      )}
                     </div>
                   )}
 
