@@ -555,16 +555,6 @@ export default function Showcase({ selectedCategory }) {
                 </div>
 
                 <div className="flex items-center gap-2.5 w-full sm:w-auto shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLightboxPhoto(null);
-                      openContactModal(lightboxPhoto.title);
-                    }}
-                    className="cursor-pointer flex-1 sm:flex-initial bg-forest-700 hover:bg-forest-800 text-white px-5 py-2.5 rounded-xl text-xs font-semibold uppercase tracking-wider transition-colors shadow-xs"
-                  >
-                    Enquire for this
-                  </button>
                   <a
                     href={getWhatsAppLink(lightboxPhoto.title)}
                     target="_blank"
